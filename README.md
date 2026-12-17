@@ -17,26 +17,19 @@
 *   **一键白底图**：支持参数化背景填充。只需一句“帮我换成白底”，即可输出符合电商平台规范的 255 纯白背景图。
 *   **Agent 深度集成**：
     *   **图片即时渲染**：无需打开文件夹，[抠图](https://pictech.cc)结果直接以预览图形式呈现在对话框。
-    *   **VK 持久化记忆**：首创“一次输入，永久记住”，后续调用无需再次寻找密钥。
-*   **本地高效存档**：自动按“日期-批次”对处理结果进行物理归档，支持 SQLite 本地缓存，重复素材不扣额度。
+    *   **官网授权**。首次使用可在浏览器登录妙言小智并确认授权，后续在同一运行环境中自动读取已保存的 VK。
+*   **本地高效存档**：自动按“日期-批次”对处理结果进行物理归档，使用本地缓存，命中缓存时复用现有抠图结果。
 
 ---
 
-## 🛠️ 安装指南 (OpenClaw 生态)
+## 🛠️ 安装和首次授权
 
-1.  **克隆仓库**：
-    ```bash
-    git clone https://github.com/your-username/myxz-rmbg-skill.git
-    cd myxz-rmbg-skill
-    ```
+1. 在 Agent 的技能管理界面导入抠图 Skill 的完整目录或 ZIP。目录中应包含 `SKILL.md`、`index.js`、`vk.js` 和 `scripts`。
+2. 向 Agent 发送图片，再说「请用妙言小智移除这张商品图的背景，输出透明 PNG」。
+3. 首次使用时，打开 Agent 给出的妙言小智官网授权链接。登录后核对账号和核对码，点击「确认授权」。
+4. 回到原对话发送「已授权，继续」。Skill 会保存 VK，继续处理刚才的图片。
 
-2.  **安装环境依赖**：
-    ```bash
-    npm install
-    ```
-
-3.  **配置 Node.js**：
-    确保本地具备 Node.js v16+ 环境。
+已有 `config.vk`、`vk`、`RMBG_VK` 或已保存的 VK 可以继续使用。官网授权暂不可用时，可请桌面 Agent 打开本机 VK 配置页。远程 Agent 可通过宿主的私密设置配置 `RMBG_VK`。[妙言小智 VK 管理页](https://www.pictech.cc/picts/usercenter?defaultView=skill_mgmt)
 
 ---
 
@@ -46,7 +39,7 @@
 
 ### 1. 亚马逊白底图制作
 ```
-> "帮我用妙言小智的抠图SKILL把 `E:/新品素材/鞋子.jpg` 抠出来，背景换成**白色**。这是我的 VK：`sp332e083xxxx`。"
+> "帮我用妙言小智的抠图SKILL把 `E:/新品素材/鞋子.jpg` 抠出来，背景换成白色。"
 ```
 
 ### 2. 批量导出透明素材 (PNG)
@@ -67,25 +60,27 @@
 | :--- | :--- | :--- |
 | `input` | 是 | 支持单个路径、URL 或包含图片的文件夹路径。 |
 | `backgroundColor` | 否 | 背景颜色。默认为透明。支持 `white`, `red` 或 `#FFFFFF`。 |
-| `vk` | 首次 | 妙言小智 API Key。请前往 [PicTech.cc](https://www.pictech.cc/) 申请。 |
-| `saveDir` | 否 | 自定义保存目录。默认为用户目录下的 `myxz-result/bgremove`。 |
-
----
-
-## 🔑 凭据记忆逻辑
-
-本 Skill 采用了 **“静默授权”** 协议：
-*   用户第一次使用时提供 VK，脚本会自动将其加密保存在本地 `.vk_config_rmbg` 文件中。
-*   后续调用时，AI Agent 会自动读取本地配置，用户**无需再次输入 VK**。
-*   **若无 VK**：AI 会自动引导用户前往 **[妙言小智官网 (PicTech.cc)](https://www.pictech.cc/)** 申请。
+| `config.vk` / `vk` | 否 | 宿主已经有 VK 时可传入。 |
+| `saveDir` | 否 | 自定义保存目录。默认为运行目录下的 `myxz-result/bgremove-v2`。 |
 
 ---
 
 ## 🔐 开发者说明
 
-*   **入口文件**：`cli.js` (负责参数解析与 VK 持久化)。
-*   **核心逻辑**：`index.js` (混淆保护的核心处理引擎)。
-*   **执行标准**：遵循标准 `Agent Skills` 规范，输出结构化的 JSON 报告。
+执行环境需要 Node.js 20+。依赖缺失时，在完整技能目录安装依赖。
+
+```shell
+npm install --no-audit --no-fund
+```
+
+Agent 可在技能目录运行以下命令。支持原生调用的宿主也可继续调用 `index.js` 的默认导出。
+
+```shell
+node scripts/myxz.mjs rmbg --input "<图片路径、目录或 URL>"
+node scripts/myxz.mjs check-vk
+```
+
+VK 由宿主私密配置或本地文件读取。完整的授权、备用配置和返回结构见 [SKILL.md](./SKILL.md)。
 
 ---
 

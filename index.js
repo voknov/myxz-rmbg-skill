@@ -6,6 +6,7 @@ import FormData from 'form-data';
 import axios from 'axios';
 import { initDB, dbOps } from './database.js';
 import { utils } from './utils.js';
+import { ensureRmbgVK } from './scripts/vk-authorization.mjs';
 
 // 配置常量 - 指向新的 C端通道接口
 const API_BASE = 'https://stableai.com.cn/myxz/skill/imagermbg';
@@ -25,17 +26,16 @@ function fail(error, data = undefined) {
  */
 export default async function run(params = {}) {
     let { input, saveDir, backgroundColor } = params;
-    const vk = params.config?.vk || params.vk;
-
-    // 1. VK 校验
-    const activeVK = vk || process.env.RMBG_VK;
-    if (!activeVK) {
-        return fail('缺少 API Key (VK)，请在插件配置中输入。');
-    }
-
-    if (!input || (typeof input === 'string' && input.trim() === '')) {
+    if (!input || (Array.isArray(input) && !input.some(value => String(value ?? '').trim()))
+        || (typeof input === 'string' && input.trim() === '')) {
         return fail('缺少输入图片，请提供图片路径、目录、URL 或数组。');
     }
+
+    const credential = await ensureRmbgVK(params);
+    if (!credential.vk) {
+        return { ...fail(credential.message), ...credential };
+    }
+    const activeVK = credential.vk;
 
     if (!saveDir || saveDir.trim() === '') {
         saveDir = path.join(process.cwd(), 'myxz-result', 'bgremove-v2');

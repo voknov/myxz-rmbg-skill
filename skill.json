@@ -1,8 +1,8 @@
 {
   "name": "妙言小智 AI 智能抠图 (RMBG)",
   "id": "myxz-rmbg-skill",
-  "version": "1.0.0",
-  "description": "由妙言小智提供的智能抠图工具。支持批量本地图片、网络图片去背景，内置缓存机制。请至 pictech.cc 获取 API Key。",
+  "version": "1.0.6",
+  "description": "由妙言小智提供的智能抠图工具。支持批量本地图片、网络图片去背景，内置缓存机制。支持首次使用时通过妙言小智官网授权。",
   "author": "妙言小智",
   "main": "index.js",
   "python": false,
@@ -12,12 +12,10 @@
       "vk": {
         "type": "string",
         "title": "API 密钥 (VK)",
-        "description": "在 https://www.pictech.cc 获取，只需填写一次"
+        "description": "可选。已有 VK 可继续使用，留空时通过妙言小智官网授权。"
       }
     },
-    "required": [
-      "vk"
-    ]
+    "required": []
   },
   "params": [
     {
@@ -46,8 +44,8 @@
     }
   ],
   "dependencies": {
-    "fs-extra": "^11.1.0",
-    "axios": "^1.4.0",
-    "form-data": "^4.0.0"
+    "@seald-io/nedb": "^4.1.2",
+    "axios": "^1.15.2",
+    "form-data": "^4.0.5"
   }
 }
